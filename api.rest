@@ -1,0 +1,192 @@
+### REST Client - NNPTUD-S2 API Test Suite
+### Install: VS Code Extension "REST Client" by Huachao Mao
+### Usage: Click "Send Request" above each request or Ctrl+Alt+R
+
+@baseUrl = http://localhost:3000
+@token = token_2_1774807278650_9lnl1gl90
+
+########################################
+### 0. BOOTSTRAP - CHẠY ĐẦU TIÊN (Tạo admin, mod, user)
+########################################
+
+### 🚀 Bootstrap - Tạo Roles & Users (Chạy cái này trước!)
+POST {{baseUrl}}/auth/bootstrap
+Content-Type: application/json
+
+########################################
+### 1. AUTHENTICATION - Login
+########################################
+
+### Login - Admin
+# Save the token from response and paste it in @token variable above
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "username": "admin",
+  "password": "admin123"
+}
+
+### Login - Regular User
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "username": "user",
+  "password": "user123"
+}
+
+### ❌ Login - Invalid Credentials
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "username": "wrong",
+  "password": "wrong"
+}
+
+### ❌ Login - Missing Password
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "username": "admin"
+}
+
+########################################
+### 2. USER PROFILE - With Token
+########################################
+
+### Get Current User Profile (Requires Token)
+GET {{baseUrl}}/auth/me
+Authorization: Bearer {{token}}
+
+### List All Users (Requires Token)
+GET {{baseUrl}}/users
+Authorization: Bearer {{token}}
+
+### ❌ Get Profile - Without Token
+GET {{baseUrl}}/auth/me
+
+### ❌ Get Profile - Invalid Token
+GET {{baseUrl}}/auth/me
+Authorization: Bearer invalid_token_12345
+
+### Logout
+POST {{baseUrl}}/auth/logout
+Authorization: Bearer {{token}}
+
+########################################
+### 3. PRODUCTS - GET All (Public - Không cần login)
+########################################
+
+### ✅ GET - All Products (Public)
+GET {{baseUrl}}/products
+
+### GET - By ID (Public)
+GET {{baseUrl}}/products/65a1b2c3d4e5f6g7h8i9j0
+
+########################################
+### 4. PRODUCTS - CREATE (Cần Mod/Admin)
+########################################
+
+### ✅ POST - Create Product (Admin)
+POST {{baseUrl}}/products
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "title": "Điện thoại Samsung Galaxy A15",
+  "price": 7500000,
+  "description": "Điện thoại thông minh mới nhất, màn hình AMOLED",
+  "category": "Điện thoại"
+}
+
+### ✅ POST - Create Product (Moderator)
+POST {{baseUrl}}/products
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "title": "Tai nghe Bluetooth JBL",
+  "price": 2500000,
+  "description": "Tai nghe không dây chất lượng cao",
+  "category": "Âm thanh"
+}
+
+### ❌ POST - Without Token (Không đăng nhập)
+POST {{baseUrl}}/products
+Content-Type: application/json
+
+{
+  "title": "Sản phẩm",
+  "price": 5000000,
+  "description": "Mô tả"
+}
+
+########################################
+### 5. PRODUCTS - UPDATE (Cần Mod/Admin)
+########################################
+
+### ✅ PUT - Update Product (Admin/Mod)
+PUT {{baseUrl}}/products/65a1b2c3d4e5f6g7h8i9j0
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "title": "Samsung Galaxy A15 Pro Max",
+  "price": 8500000,
+  "description": "Phiên bản nâng cấp"
+}
+
+### ❌ PUT - Without Token
+PUT {{baseUrl}}/products/65a1b2c3d4e5f6g7h8i9j0
+Content-Type: application/json
+
+{
+  "price": 6500000
+}
+
+########################################
+### 6. PRODUCTS - DELETE (Chỉ Admin)
+########################################
+
+### ✅ DELETE - Admin
+DELETE {{baseUrl}}/products/65a1b2c3d4e5f6g7h8i9j0
+Authorization: Bearer {{token}}
+
+### ❌ DELETE - Without Token
+DELETE {{baseUrl}}/products/65a1b2c3d4e5f6g7h8i9j0
+
+########################################
+### 7. AUTHENTICATION - Change Password
+########################################
+
+### ✅ Change Password (Đúng mật khẩu cũ)
+POST {{baseUrl}}/auth/changepassword
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "oldPassword": "admin123",
+  "newPassword": "admin@123"
+}
+
+### ❌ Change Password (Sai mật khẩu cũ)
+POST {{baseUrl}}/auth/changepassword
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "oldPassword": "wrong_password",
+  "newPassword": "newpassword"
+}
+
+### ❌ Change Password (Không token)
+POST {{baseUrl}}/auth/changepassword
+Content-Type: application/json
+
+{
+  "oldPassword": "admin123",
+  "newPassword": "admin@123"
+}
